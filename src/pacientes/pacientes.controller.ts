@@ -1,35 +1,46 @@
 // src/pacientes/pacientes.controller.ts
 
-import { Controller, UseGuards } from '@nestjs/common';
-//import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-//import { RolesGuard } from '../auth/guards/roles.guard';
-import { Roles } from '../auth/decorators/roles.decorator';
-
-import { CreatePacienteDto } from './dto/create-paciente.dto';
-import { UpdatePacienteDto } from './dto/update-paciente.dto';
-
 import {
+  Body,
+  Controller,
+  Delete,
   Get,
+  NotFoundException,
+  Param,
   Post,
   Put,
-  Delete,
-  Param,
-  Body,
-  NotFoundException,
 } from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { CreatePacienteDto } from './dto/create-paciente.dto';
+import { UpdatePacienteDto } from './dto/update-paciente.dto';
 import { PacientesService } from './pacientes.service';
-@Controller('pacientes') // en medicos.controller.ts mantiene @Controller('medicos')
-//@UseGuards(JwtAuthGuard, RolesGuard)
+
+@ApiTags('Pacientes')
+@ApiBearerAuth()
+@Controller('pacientes')
 @Roles('RECEPCIONISTA')
 export class PacientesController {
   constructor(private readonly pacientesService: PacientesService) {}
 
   @Get()
+  @ApiOperation({ summary: 'Listar todos los pacientes' })
+  @ApiResponse({ status: 200, description: 'Lista de pacientes obtenida' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Sin permisos de RECEPCIONISTA' })
   findAll() {
     return this.pacientesService.findAll();
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Obtener un paciente por su ID' })
+  @ApiResponse({ status: 200, description: 'Paciente encontrado' })
+  @ApiResponse({ status: 404, description: 'Paciente no encontrado' })
   async findOne(@Param('id') id: string) {
     const paciente = await this.pacientesService.findOne(+id);
     if (!paciente) {
@@ -39,16 +50,25 @@ export class PacientesController {
   }
 
   @Post()
-  create(@Body() body: CreatePacienteDto ) {
+  @ApiOperation({ summary: 'Registrar un nuevo paciente' })
+  @ApiResponse({ status: 201, description: 'Paciente creado exitosamente' })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  create(@Body() body: CreatePacienteDto) {
     return this.pacientesService.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: UpdatePacienteDto ) {
+  @ApiOperation({ summary: 'Actualizar datos de un paciente' })
+  @ApiResponse({ status: 200, description: 'Paciente actualizado' })
+  @ApiResponse({ status: 404, description: 'Paciente no encontrado' })
+  update(@Param('id') id: string, @Body() body: UpdatePacienteDto) {
     return this.pacientesService.update(+id, body);
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Eliminar un paciente por ID' })
+  @ApiResponse({ status: 200, description: 'Paciente eliminado' })
+  @ApiResponse({ status: 404, description: 'Paciente no encontrado' })
   remove(@Param('id') id: string) {
     return this.pacientesService.remove(+id);
   }
