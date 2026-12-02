@@ -49,7 +49,11 @@ export class AuthService {
     }
 
     const token = jwt.sign(
-      { id: user.id, ecorreo: user.ecorreo, role: user.role },
+      { id: user.id, 
+        ecorreo: user.ecorreo, 
+        role: user.role,
+        doctorId: user.doctorId, 
+    },
       process.env.JWT_SECRET as string,
       { expiresIn: '8h' },
     );
