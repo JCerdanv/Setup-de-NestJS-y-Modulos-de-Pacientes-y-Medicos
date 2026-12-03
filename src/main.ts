@@ -1,16 +1,19 @@
 // src/main.ts
 
-import 'dotenv/config';
+//import 'dotenv/config';
 import { ValidationPipe } from '@nestjs/common';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { PrismaExceptionFilter } from './prisma/prisma-exception.filter';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const origenesPermitidos = (process.env.CORS_ORIGINS ?? '')
+  const configService = app.get(ConfigService);
+  const origenesPermitidos = configService
+    .get<string>('CORS_ORIGINS', '')
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean);
@@ -84,6 +87,8 @@ async function bootstrap() {
     `,
   });
 
-  await app.listen(process.env.PORT ?? 3000);
+  //await app.listen(process.env.PORT ?? 3000);
+  await app.listen(configService.get<number>('PORT', 3000));
+
 }
 void bootstrap();

@@ -6,10 +6,13 @@ import * as jwt from 'jsonwebtoken';
 import { PrismaService } from '../prisma/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, 
+    private readonly configService: ConfigService,
+  ) {}
 
   async register(dto: RegisterDto) {
     const hashedPassword = await bcrypt.hash(dto.password, 10);
@@ -49,12 +52,14 @@ export class AuthService {
     }
 
     const token = jwt.sign(
-      { id: user.id, 
+      { 
+        id: user.id, 
         ecorreo: user.ecorreo, 
         role: user.role,
         doctorId: user.doctorId, 
     },
-      process.env.JWT_SECRET as string,
+      //process.env.JWT_SECRET as string,
+      this.configService.getOrThrow<string>('JWT_SECRET'),
       { expiresIn: '8h' },
     );
 

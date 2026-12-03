@@ -1,6 +1,8 @@
 // src/app.module.ts
 
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import * as Joi from 'joi';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -14,11 +16,21 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 @Module({
-  imports: [PrismaModule, 
-            PacientesModule, 
-            MedicosModule, 
-            AuthModule, 
-            CitasModule],
+  imports: [
+      ConfigModule.forRoot({
+        isGlobal: true,
+        validationSchema: Joi.object({
+          DATABASE_URL: Joi.string().required(),
+          JWT_SECRET: Joi.string().min(10).required(),
+          PORT: Joi.number().default(3000),
+          CORS_ORIGINS: Joi.string().default('http://localhost:3000'),
+          }),
+        }),
+        PrismaModule, 
+        PacientesModule, 
+        MedicosModule, 
+        AuthModule, 
+        CitasModule],
   controllers: [AppController],
   providers: [
     AppService,

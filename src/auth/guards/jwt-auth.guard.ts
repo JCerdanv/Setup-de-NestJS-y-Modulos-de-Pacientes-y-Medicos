@@ -6,15 +6,18 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import * as jwt from 'jsonwebtoken';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(private readonly reflector: Reflector, 
+    private readonly configService: ConfigService) {}
 
   canActivate(context: ExecutionContext): boolean {
+    
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -34,7 +37,8 @@ export class JwtAuthGuard implements CanActivate {
     const token = authHeader.slice(7);
 
     try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET as string);
+      //const payload = jwt.verify(token, process.env.JWT_SECRET as string);
+      const payload = jwt.verify(token, this.configService.getOrThrow<string>('JWT_SECRET'));
       req.user = payload;
       return true;
     } catch {
