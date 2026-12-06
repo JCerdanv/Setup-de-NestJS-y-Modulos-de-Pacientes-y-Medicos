@@ -14,23 +14,25 @@ import { CitasModule } from './citas/citas.module';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 
 @Module({
   imports: [
-      ConfigModule.forRoot({
-        isGlobal: true,
-        validationSchema: Joi.object({
-          DATABASE_URL: Joi.string().required(),
-          JWT_SECRET: Joi.string().min(10).required(),
-          PORT: Joi.number().default(3000),
-          CORS_ORIGINS: Joi.string().default('http://localhost:3000'),
-          }),
-        }),
-        PrismaModule, 
-        PacientesModule, 
-        MedicosModule, 
-        AuthModule, 
-        CitasModule],
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        JWT_SECRET: Joi.string().min(10).required(),
+        PORT: Joi.number().default(3000),
+        CORS_ORIGINS: Joi.string().default('http://localhost:3000'),
+      }),
+    }),
+    PrismaModule,
+    PacientesModule,
+    MedicosModule,
+    AuthModule,
+    CitasModule,
+  ],
   controllers: [AppController],
   providers: [
     AppService,
@@ -45,6 +47,10 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
     {
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TransformInterceptor,
     },
   ],
 })
